@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { PublishedPostCard } from "@/lib/blog";
 import { formatShortDate } from "@/lib/blog";
+import { TagList } from "@/components/site/TagList";
 
 type PostCardProps = {
   post: PublishedPostCard;
@@ -33,6 +34,7 @@ export function PostCard({ post, featured = false }: PostCardProps) {
         </Link>
       </h2>
       <p className="mt-4 text-sm leading-7 text-[var(--muted)] sm:text-[15px]">{post.excerpt}</p>
+      <TagList tags={post.tags} className="mt-5" />
       <div className="mt-6 flex items-center justify-between gap-3">
         <Link
           href={`/writing/${post.slug}`}

@@ -1,8 +1,9 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
-import { postDrafts, posts, postPublished } from "@/db/schema";
+import { postDrafts, posts, postPublished, postTags } from "@/db/schema";
 import { requireStaff } from "@/lib/auth/guards";
+import { parsePostFrontmatter } from "@/lib/post-meta";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -47,6 +48,13 @@ export async function POST(_req: Request, ctx: RouteContext) {
       publishedAt: now,
       updatedAt: now,
     });
+  }
+
+  // Rewrite this post's tags from the just-published snapshot's frontmatter.
+  const tags = parsePostFrontmatter(draft.markdown).tags;
+  await db.delete(postTags).where(eq(postTags.postId, id));
+  if (tags.length > 0) {
+    await db.insert(postTags).values(tags.map((tag) => ({ postId: id, tag })));
   }
 
   return NextResponse.json({ ok: true });

@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { getDb } from "@/db";
 import { listPublishedPostCards } from "@/lib/blog";
+import { listPublishedTagCounts } from "@/lib/tags";
 import { PostCard } from "@/components/site/PostCard";
+import { tagHref } from "@/components/site/TagList";
 import { Reveal } from "@/components/motion/Reveal";
 
 export default async function Home() {
   const db = await getDb();
   const publishedPosts = await listPublishedPostCards(db);
+  const topTags = (await listPublishedTagCounts(db)).slice(0, 6);
   const latestPosts = publishedPosts.slice(0, 5);
   const featuredPost = latestPosts[0] ?? null;
   const secondaryPosts = latestPosts.slice(1);
@@ -48,8 +51,26 @@ export default async function Home() {
           </Reveal>
           <Reveal className="surface-card p-5" delay={2}>
             <p className="text-xs uppercase tracking-[0.2em] text-[var(--muted-strong)]">关注主题</p>
-            <p className="mt-3 text-xl font-semibold">Engineering · AI</p>
-            <p className="mt-2 text-sm leading-7 text-[var(--muted)]">也会穿插产品观察和一点生活记录。</p>
+            {topTags.length > 0 ? (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {topTags.map((entry) => (
+                  <Link
+                    key={entry.tag}
+                    href={tagHref(entry.tag)}
+                    className="soft-pill px-3 py-1 text-xs font-medium transition hover:border-[var(--accent)]"
+                  >
+                    #{entry.tag}
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-3 text-xl font-semibold">Engineering · AI</p>
+            )}
+            <p className="mt-3 text-sm leading-7 text-[var(--muted)]">
+              <Link href="/writing/tags" className="story-link">
+                查看全部标签 →
+              </Link>
+            </p>
           </Reveal>
         </div>
       </section>

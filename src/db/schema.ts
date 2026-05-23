@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, primaryKey } from "drizzle-orm/sqlite-core";
 
 export const users = sqliteTable("users", {
   id: text("id").primaryKey(),
@@ -57,6 +57,18 @@ export const comments = sqliteTable("comments", {
   body: text("body").notNull(),
   createdAt: integer("created_at").notNull(),
 });
+
+/** Topic tags per post, rewritten from frontmatter on publish. Composite PK (post_id, tag). */
+export const postTags = sqliteTable(
+  "post_tags",
+  {
+    postId: text("post_id")
+      .notNull()
+      .references(() => posts.id, { onDelete: "cascade" }),
+    tag: text("tag").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.postId, table.tag] })],
+);
 
 /** Fixed-window rate-limit counters for `/api/tts`. Bucket key encodes subject + window. */
 export const ttsRateLimit = sqliteTable("tts_rate_limit", {

@@ -1,10 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { asc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { comments, posts, postPublished, users } from "@/db/schema";
+import { comments, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth/guards";
-import { formatLongDate } from "@/lib/blog";
+import { estimateReadingMinutes, extractExcerpt, formatLongDate } from "@/lib/blog";
+import { getPublishedPostBySlug } from "@/lib/post-loader";
+import { parsePostFrontmatter } from "@/lib/post-meta";
+import { absoluteUrl, SITE_AUTHOR, SITE_NAME } from "@/lib/site";
 import {
   getArticleEngagementSummary,
   getDisplayedReadCount,
@@ -15,6 +19,7 @@ import { markdownToTrustedArticle } from "@/lib/render-post";
 import { ArticleTocProgress } from "@/components/post/ArticleTocProgress";
 import { ArticleReader } from "@/components/post/ArticleReader";
 import { ArticleCommentSection } from "@/components/post/ArticleCommentSection";
+import { TagList } from "@/components/site/TagList";
 import { Reveal } from "@/components/motion/Reveal";
 import { getSkipCommentTurnstileForUser } from "@/lib/comment-turnstile-bypass-rsc";
 import { getTurnstileSiteKey } from "@/lib/public-env";
@@ -22,24 +27,73 @@ import type { FlatComment } from "@/lib/comment-thread";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
+/** Resolve a possibly site-relative cover into an absolute URL for share metadata. */
+const resolveCover = (cover: string) =>
+  /^https?:\/\//i.test(cover) ? cover : absoluteUrl(cover.startsWith("/") ? cover : `/${cover}`);
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const data = await getPublishedPostBySlug(slug);
+  if (!data) return { title: "文章未找到" };
+
+  const { postRow, published } = data;
+  const fm = parsePostFrontmatter(published.markdown);
+  const description = fm.description ?? extractExcerpt(published.markdown);
+  const url = absoluteUrl(`/writing/${slug}`);
+
+  // Share images come from the colocated opengraph-image/twitter-image routes (file-based
+  // metadata takes priority over anything set here), so we don't set `images` in this object.
+  return {
+    title: postRow.title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "article",
+      title: postRow.title,
+      description,
+      url,
+      siteName: SITE_NAME,
+      locale: "zh_CN",
+      publishedTime: new Date(published.publishedAt).toISOString(),
+      modifiedTime: new Date(published.updatedAt).toISOString(),
+      authors: [SITE_AUTHOR],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: postRow.title,
+      description,
+    },
+  };
+}
+
 export default async function WritingDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const db = await getDb();
 
-  const postRow = await db.select().from(posts).where(eq(posts.slug, slug)).get();
-  if (!postRow) notFound();
-
-  const published = await db
-    .select()
-    .from(postPublished)
-    .where(eq(postPublished.postId, postRow.id))
-    .get();
-
-  if (!published) notFound();
+  const data = await getPublishedPostBySlug(slug);
+  if (!data) notFound();
+  const { postRow, published } = data;
 
   await incrementPublishedPostReadCount(db, postRow.id);
 
   const { html, toc } = await markdownToTrustedArticle(published.markdown);
+  const fm = parsePostFrontmatter(published.markdown);
+  const articleUrl = absoluteUrl(`/writing/${slug}`);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: postRow.title,
+    description: fm.description ?? extractExcerpt(published.markdown),
+    url: articleUrl,
+    mainEntityOfPage: { "@type": "WebPage", "@id": articleUrl },
+    datePublished: new Date(published.publishedAt).toISOString(),
+    dateModified: new Date(published.updatedAt).toISOString(),
+    author: { "@type": "Person", name: SITE_AUTHOR },
+    publisher: { "@type": "Organization", name: SITE_NAME },
+    timeRequired: `PT${estimateReadingMinutes(published.markdown)}M`,
+    inLanguage: "zh-CN",
+    ...(fm.cover ? { image: resolveCover(fm.cover) } : {}),
+  };
   const displayedReadCount = getDisplayedReadCount(published.readCount);
   const commentCount = await getPostCommentCount(db, postRow.id);
   const engagementSummary = getArticleEngagementSummary(displayedReadCount, commentCount);
@@ -73,6 +127,10 @@ export default async function WritingDetailPage({ params }: PageProps) {
 
   return (
     <article className="space-y-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <Reveal>
         <Link className="inline-flex items-center gap-2 text-sm text-[var(--muted)] hover:text-[var(--accent)]" href="/writing">
           <span aria-hidden>←</span>
@@ -93,6 +151,7 @@ export default async function WritingDetailPage({ params }: PageProps) {
           <p className="text-sm leading-7 text-[var(--muted)]">{engagementSummary}</p>
           <ArticleReader slug={slug} />
         </div>
+        <TagList tags={fm.tags} className="mt-5" />
       </Reveal>
 
       <ArticleTocProgress

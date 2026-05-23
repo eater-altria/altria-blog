@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { Reveal } from "@/components/motion/Reveal";
+import { getSiteBaseUrl } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -17,6 +18,9 @@ const geistMono = Geist_Mono({
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
+  // Resolves file-convention image URLs (opengraph-image/twitter-image) and relative metadata
+  // URLs against the real origin. Falls back to the production host when env is absent.
+  metadataBase: new URL(getSiteBaseUrl()),
   title: {
     default: "Altria Journal",
     template: "%s | Altria Journal",

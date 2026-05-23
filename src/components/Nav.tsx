@@ -22,6 +22,9 @@ export const Nav = async () => {
           <Link href="/writing" className="rounded-full px-3 py-2 text-[var(--muted)] hover:bg-[var(--surface-raised)] hover:text-[var(--foreground)]">
             写作
           </Link>
+          <Link href="/search" className="rounded-full px-3 py-2 text-[var(--muted)] hover:bg-[var(--surface-raised)] hover:text-[var(--foreground)]">
+            搜索
+          </Link>
           <Link href="/rss.xml" className="rounded-full px-3 py-2 text-[var(--muted)] hover:bg-[var(--surface-raised)] hover:text-[var(--foreground)]">
             订阅
           </Link>
