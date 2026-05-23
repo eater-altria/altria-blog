@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth/guards";
 import { isStaffRole } from "@/lib/auth/roles";
 import { LogoutButton } from "@/components/LogoutButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { MobileNav } from "@/components/MobileNav";
 
 export const Nav = async () => {
   const user = await getCurrentUser();
@@ -18,7 +19,7 @@ export const Nav = async () => {
             Journal
           </span>
         </Link>
-        <nav className="flex flex-wrap items-center gap-2 text-sm sm:gap-3">
+        <nav className="hidden flex-wrap items-center gap-2 text-sm md:flex sm:gap-3">
           <Link href="/writing" className="rounded-full px-3 py-2 text-[var(--muted)] hover:bg-[var(--surface-raised)] hover:text-[var(--foreground)]">
             写作
           </Link>
@@ -55,6 +56,20 @@ export const Nav = async () => {
             </>
           )}
         </nav>
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle />
+          <MobileNav
+            user={
+              user
+                ? {
+                    email: user.email,
+                    username: user.username,
+                    isStaff: isStaffRole(user.role),
+                  }
+                : null
+            }
+          />
+        </div>
       </div>
     </header>
   );
