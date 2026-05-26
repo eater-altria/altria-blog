@@ -22,3 +22,10 @@ export const absoluteUrl = (path: string) => {
   }
   return `${base}${path}`;
 };
+
+/** Resolve a possibly site-relative `cover` frontmatter value into an absolute URL for share metadata. */
+export const resolveCoverUrl = (cover: string) =>
+  /^https?:\/\//i.test(cover) ? cover : absoluteUrl(cover.startsWith("/") ? cover : `/${cover}`);
+
+/** Site-wide default share image (1200×630), served from `public/`. Articles with a `cover` override it. */
+export const DEFAULT_OG_IMAGE = "/og-default.png";

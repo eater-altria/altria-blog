@@ -3,7 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { Reveal } from "@/components/motion/Reveal";
-import { getSiteBaseUrl } from "@/lib/site";
+import { absoluteUrl, DEFAULT_OG_IMAGE, getSiteBaseUrl, SITE_NAME } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,14 +18,24 @@ const geistMono = Geist_Mono({
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  // Resolves file-convention image URLs (opengraph-image/twitter-image) and relative metadata
-  // URLs against the real origin. Falls back to the production host when env is absent.
+  // Resolves relative metadata image URLs (e.g. the default OG image) against the real origin.
+  // Falls back to the production host when env is absent.
   metadataBase: new URL(getSiteBaseUrl()),
   title: {
     default: "Altria Journal",
     template: "%s | Altria Journal",
   },
   description: "关于工程、AI、创作和生活观察的个人博客。",
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "zh_CN",
+    images: [absoluteUrl(DEFAULT_OG_IMAGE)],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: [absoluteUrl(DEFAULT_OG_IMAGE)],
+  },
 };
 
 export const viewport: Viewport = {

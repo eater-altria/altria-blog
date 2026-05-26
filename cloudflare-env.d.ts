@@ -12,5 +12,10 @@ declare global {
     DOUBAO_TTS_RESOURCE_ID?: string;
     DOUBAO_TTS_VOICE?: string;
     DOUBAO_TTS_ENABLED?: string;
+    /** Grok (xAI) AI cover generation. Enable by setting GROK_COVER_ENABLED=true + the secret key. */
+    GROK_API_KEY?: string;
+    GROK_TEXT_MODEL?: string;
+    GROK_IMAGE_MODEL?: string;
+    GROK_COVER_ENABLED?: string;
   }
 }

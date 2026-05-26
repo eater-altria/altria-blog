@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { MarkdownEditor } from "@/components/forms/MarkdownEditor";
+import { CoverGenerateButton } from "@/components/forms/CoverGenerateButton";
 
 interface EditPostFormProps {
   postId: string;
@@ -109,6 +110,7 @@ export const EditPostForm = ({ postId, initialMarkdown, canDeletePost = false }:
             </p>
           }
         />
+        <CoverGenerateButton markdown={markdown} onUpdate={setMarkdown} disabled={busy} />
         <div className="flex flex-wrap gap-3">
           <button
             disabled={busy}

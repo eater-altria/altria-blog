@@ -8,7 +8,7 @@ import { getCurrentUser } from "@/lib/auth/guards";
 import { estimateReadingMinutes, extractExcerpt, formatLongDate } from "@/lib/blog";
 import { getPublishedPostBySlug } from "@/lib/post-loader";
 import { parsePostFrontmatter } from "@/lib/post-meta";
-import { absoluteUrl, SITE_AUTHOR, SITE_NAME } from "@/lib/site";
+import { absoluteUrl, DEFAULT_OG_IMAGE, resolveCoverUrl, SITE_AUTHOR, SITE_NAME } from "@/lib/site";
 import {
   getArticleEngagementSummary,
   getDisplayedReadCount,
@@ -27,10 +27,6 @@ import type { FlatComment } from "@/lib/comment-thread";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
-/** Resolve a possibly site-relative cover into an absolute URL for share metadata. */
-const resolveCover = (cover: string) =>
-  /^https?:\/\//i.test(cover) ? cover : absoluteUrl(cover.startsWith("/") ? cover : `/${cover}`);
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const data = await getPublishedPostBySlug(slug);
@@ -41,8 +37,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const description = fm.description ?? extractExcerpt(published.markdown);
   const url = absoluteUrl(`/writing/${slug}`);
 
-  // Share images come from the colocated opengraph-image/twitter-image routes (file-based
-  // metadata takes priority over anything set here), so we don't set `images` in this object.
+  // Use the article's AI/manual cover when present (direct R2 URL — no redirect, so even
+  // strict crawlers like WeChat resolve it), otherwise the site-wide default banner.
+  const shareImage = fm.cover ? resolveCoverUrl(fm.cover) : absoluteUrl(DEFAULT_OG_IMAGE);
+
   return {
     title: postRow.title,
     description,
@@ -57,11 +55,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       publishedTime: new Date(published.publishedAt).toISOString(),
       modifiedTime: new Date(published.updatedAt).toISOString(),
       authors: [SITE_AUTHOR],
+      images: [shareImage],
     },
     twitter: {
       card: "summary_large_image",
       title: postRow.title,
       description,
+      images: [shareImage],
     },
   };
 }
@@ -92,7 +92,7 @@ export default async function WritingDetailPage({ params }: PageProps) {
     publisher: { "@type": "Organization", name: SITE_NAME },
     timeRequired: `PT${estimateReadingMinutes(published.markdown)}M`,
     inLanguage: "zh-CN",
-    ...(fm.cover ? { image: resolveCover(fm.cover) } : {}),
+    ...(fm.cover ? { image: resolveCoverUrl(fm.cover) } : {}),
   };
   const displayedReadCount = getDisplayedReadCount(published.readCount);
   const commentCount = await getPostCommentCount(db, postRow.id);

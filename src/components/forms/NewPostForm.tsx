@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { MarkdownEditor } from "@/components/forms/MarkdownEditor";
+import { CoverGenerateButton } from "@/components/forms/CoverGenerateButton";
 
 export const NewPostForm = () => {
   const router = useRouter();
@@ -52,6 +53,7 @@ export const NewPostForm = () => {
         可选 YAML frontmatter：<code className="font-mono">title</code>、{" "}
         <code className="font-mono">slug</code>。保存后仍是草稿，发布后访客才可见。
       </p>
+      <CoverGenerateButton markdown={markdown} onUpdate={setMarkdown} disabled={busy} />
       {error && (
         <p className="text-sm text-[var(--danger)]" role="alert">
           {error}
