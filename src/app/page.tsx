@@ -31,6 +31,9 @@ export default async function Home() {
             我是 Altria，做全栈开发，也长期沉迷于 AI、工程细节、家庭网络和那些值得被写下来的新鲜感。
             这里更像一本持续更新的工作手帐，而不是只摆成果的橱窗。
           </p>
+          <p className="max-w-2xl text-right font-handwriting text-2xl leading-none text-[var(--accent)] sm:text-3xl">
+            — Altria
+          </p>
           <div className="flex flex-wrap gap-3 text-sm">
             <Link className="button-primary px-5 py-3 font-medium" href="/writing">
               开始阅读

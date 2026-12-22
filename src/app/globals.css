@@ -7,135 +7,146 @@
    which the inline script in layout.tsx sets before paint (resolving "system" via
    prefers-color-scheme). The @media block below covers the no-JS / pre-script case. */
 :root {
-  --background: #f4efe6;
-  --foreground: #1d2430;
-  --on-accent: #fffaf3;
-  --surface: rgba(255, 252, 247, 0.86);
-  --surface-strong: #fbf7f1;
-  --surface-raised: rgba(255, 255, 255, 0.6);
-  --surface-raised-strong: rgba(255, 255, 255, 0.85);
-  --surface-inset-highlight: rgba(255, 255, 255, 0.85);
-  --surface-border: rgba(65, 76, 92, 0.16);
-  --line-soft: rgba(63, 72, 87, 0.1);
-  --line-strong: rgba(24, 98, 84, 0.28);
-  --muted: #596273;
-  --muted-strong: #768091;
-  --accent: #1f6a5d;
-  --accent-soft: rgba(31, 106, 93, 0.1);
+  /* Warm-paper journal palette — light. See DESIGN.md「设计令牌」. */
+  --background: #f5ebd9;
+  --foreground: #3d2e1f;
+  --on-accent: #fbf5e9;
+  --surface: rgba(251, 245, 233, 0.88);
+  --surface-strong: #f3e7d0;
+  --surface-raised: rgba(255, 252, 244, 0.6);
+  --surface-raised-strong: rgba(255, 252, 244, 0.85);
+  --surface-inset-highlight: rgba(255, 252, 244, 0.85);
+  --surface-border: rgba(155, 106, 58, 0.22);
+  --line-soft: rgba(120, 90, 50, 0.16);
+  --line-strong: rgba(155, 106, 58, 0.4);
+  --muted: #6e5640;
+  --muted-strong: #a08c70;
+  --accent: #9b6a3a;
+  --accent-soft: rgba(155, 106, 58, 0.12);
+  --accent-bg: #f0e0c8;
   --accent-rose: #a05d50;
-  --danger: #b1453d;
-  --prose-body: #2a3444;
-  --nav-bg: rgba(244, 239, 230, 0.86);
-  --btn-primary-hover-bg: #101827;
-  --btn-secondary-bg: rgba(255, 255, 255, 0.66);
-  --btn-secondary-hover-bg: #fffdf8;
-  --input-bg: rgba(255, 255, 255, 0.74);
-  --body-gradient-top: #f8f4ed;
-  --body-gradient-mid: #f3eee4;
-  --body-gradient-bottom: #efe6d7;
-  --body-overlay: rgba(255, 255, 255, 0.54);
-  --grid-line: rgba(25, 31, 43, 0.03);
-  --mermaid-bg: rgba(255, 255, 255, 0.66);
-  --md-pre-bg: #1b2331;
-  --md-pre-fg: #f8fafc;
-  --md-img-bg: rgba(255, 255, 255, 0.48);
-  --md-toolbar-bg: rgba(255, 252, 247, 0.72);
-  --md-content-bg: rgba(255, 255, 255, 0.38);
-  --shadow-card: 0 18px 48px rgba(26, 32, 44, 0.06);
-  --shadow-button-primary: 0 12px 28px rgba(29, 36, 48, 0.18);
-  --shadow-button-secondary: 0 12px 28px rgba(29, 36, 48, 0.05);
+  --danger: #c25450;
+  --code-bg: #f0e4cc;
+  --prose-body: #4a3724;
+  --nav-bg: rgba(245, 235, 217, 0.86);
+  --btn-primary-hover-bg: #855a31;
+  --btn-secondary-bg: rgba(255, 252, 244, 0.66);
+  --btn-secondary-hover-bg: #fffaf0;
+  --input-bg: rgba(255, 252, 244, 0.74);
+  --body-gradient-top: #f8f0e0;
+  --body-gradient-mid: #f3ead8;
+  --body-gradient-bottom: #ede0c8;
+  --body-overlay: rgba(255, 250, 240, 0.5);
+  --grid-line: rgba(120, 80, 40, 0.04);
+  --mermaid-bg: rgba(255, 252, 244, 0.66);
+  --md-pre-bg: #2a1f14;
+  --md-pre-fg: #f0e4cc;
+  --md-img-bg: rgba(255, 252, 244, 0.48);
+  --md-toolbar-bg: rgba(251, 245, 233, 0.72);
+  --md-content-bg: rgba(255, 252, 244, 0.38);
+  --shadow-card: 0 18px 48px rgba(120, 80, 40, 0.1);
+  --shadow-button-primary: 0 12px 28px rgba(120, 80, 40, 0.2);
+  --shadow-button-secondary: 0 12px 28px rgba(120, 80, 40, 0.06);
   color-scheme: light;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --font-serif: var(--font-lora), "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+  --font-handwriting: var(--font-caveat), "Segoe Script", cursive;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 /* Explicit dark mode (set by the pre-hydration script in layout.tsx, including
    when the user picks "system" and the OS reports dark). */
 :root[data-theme="dark"] {
-  --background: #131820;
-  --foreground: #e8ecf3;
-  --on-accent: #0d1117;
-  --surface: rgba(28, 35, 47, 0.78);
-  --surface-strong: #1c232f;
-  --surface-raised: rgba(255, 255, 255, 0.04);
-  --surface-raised-strong: rgba(255, 255, 255, 0.08);
-  --surface-inset-highlight: rgba(255, 255, 255, 0.04);
-  --surface-border: rgba(255, 255, 255, 0.1);
-  --line-soft: rgba(255, 255, 255, 0.06);
-  --line-strong: rgba(105, 200, 180, 0.34);
-  --muted: #9aa4b7;
-  --muted-strong: #c2cad9;
-  --accent: #5ec4af;
-  --accent-soft: rgba(94, 196, 175, 0.12);
+  /* Warm-paper journal palette — dark (deep brown + warm gold). */
+  --background: #241a10;
+  --foreground: #ead9bd;
+  --on-accent: #1d150d;
+  --surface: rgba(51, 37, 24, 0.82);
+  --surface-strong: #2e2317;
+  --surface-raised: rgba(255, 240, 215, 0.05);
+  --surface-raised-strong: rgba(255, 240, 215, 0.09);
+  --surface-inset-highlight: rgba(255, 240, 215, 0.05);
+  --surface-border: rgba(212, 165, 116, 0.2);
+  --line-soft: rgba(220, 190, 140, 0.1);
+  --line-strong: rgba(212, 165, 116, 0.34);
+  --muted: #bca685;
+  --muted-strong: #85745c;
+  --accent: #d4a574;
+  --accent-soft: rgba(212, 165, 116, 0.14);
+  --accent-bg: #3d2d1c;
   --accent-rose: #d18879;
-  --danger: #e87a72;
-  --prose-body: #cbd2de;
-  --nav-bg: rgba(19, 24, 32, 0.85);
-  --btn-primary-hover-bg: #ffffff;
-  --btn-secondary-bg: rgba(255, 255, 255, 0.04);
-  --btn-secondary-hover-bg: rgba(255, 255, 255, 0.08);
-  --input-bg: rgba(255, 255, 255, 0.04);
-  --body-gradient-top: #181e28;
-  --body-gradient-mid: #131820;
-  --body-gradient-bottom: #0e131b;
-  --body-overlay: rgba(255, 255, 255, 0.02);
-  --grid-line: rgba(255, 255, 255, 0.03);
-  --mermaid-bg: rgba(255, 255, 255, 0.04);
-  --md-pre-bg: #0c0f15;
-  --md-pre-fg: #e8ecf3;
-  --md-img-bg: rgba(255, 255, 255, 0.04);
-  --md-toolbar-bg: rgba(255, 255, 255, 0.03);
-  --md-content-bg: rgba(255, 255, 255, 0.02);
-  --shadow-card: 0 18px 48px rgba(0, 0, 0, 0.45);
-  --shadow-button-primary: 0 12px 28px rgba(0, 0, 0, 0.45);
-  --shadow-button-secondary: 0 12px 28px rgba(0, 0, 0, 0.25);
+  --danger: #e8857e;
+  --code-bg: #1d150d;
+  --prose-body: #d8c4a4;
+  --nav-bg: rgba(36, 26, 16, 0.85);
+  --btn-primary-hover-bg: #e2b889;
+  --btn-secondary-bg: rgba(255, 240, 215, 0.05);
+  --btn-secondary-hover-bg: rgba(255, 240, 215, 0.1);
+  --input-bg: rgba(255, 240, 215, 0.05);
+  --body-gradient-top: #2e2317;
+  --body-gradient-mid: #241a10;
+  --body-gradient-bottom: #1a120a;
+  --body-overlay: rgba(255, 240, 215, 0.02);
+  --grid-line: rgba(255, 240, 215, 0.03);
+  --mermaid-bg: rgba(255, 240, 215, 0.04);
+  --md-pre-bg: #1d150d;
+  --md-pre-fg: #ead9bd;
+  --md-img-bg: rgba(255, 240, 215, 0.04);
+  --md-toolbar-bg: rgba(255, 240, 215, 0.03);
+  --md-content-bg: rgba(255, 240, 215, 0.02);
+  --shadow-card: 0 18px 48px rgba(0, 0, 0, 0.5);
+  --shadow-button-primary: 0 12px 28px rgba(0, 0, 0, 0.5);
+  --shadow-button-secondary: 0 12px 28px rgba(0, 0, 0, 0.3);
   color-scheme: dark;
 }
 
 /* No-JS fallback: if the inline script never runs, follow the OS scheme. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --background: #131820;
-    --foreground: #e8ecf3;
-    --on-accent: #0d1117;
-    --surface: rgba(28, 35, 47, 0.78);
-    --surface-strong: #1c232f;
-    --surface-raised: rgba(255, 255, 255, 0.04);
-    --surface-raised-strong: rgba(255, 255, 255, 0.08);
-    --surface-inset-highlight: rgba(255, 255, 255, 0.04);
-    --surface-border: rgba(255, 255, 255, 0.1);
-    --line-soft: rgba(255, 255, 255, 0.06);
-    --line-strong: rgba(105, 200, 180, 0.34);
-    --muted: #9aa4b7;
-    --muted-strong: #c2cad9;
-    --accent: #5ec4af;
-    --accent-soft: rgba(94, 196, 175, 0.12);
+    /* Warm-paper journal palette — dark (deep brown + warm gold). */
+    --background: #241a10;
+    --foreground: #ead9bd;
+    --on-accent: #1d150d;
+    --surface: rgba(51, 37, 24, 0.82);
+    --surface-strong: #2e2317;
+    --surface-raised: rgba(255, 240, 215, 0.05);
+    --surface-raised-strong: rgba(255, 240, 215, 0.09);
+    --surface-inset-highlight: rgba(255, 240, 215, 0.05);
+    --surface-border: rgba(212, 165, 116, 0.2);
+    --line-soft: rgba(220, 190, 140, 0.1);
+    --line-strong: rgba(212, 165, 116, 0.34);
+    --muted: #bca685;
+    --muted-strong: #85745c;
+    --accent: #d4a574;
+    --accent-soft: rgba(212, 165, 116, 0.14);
+    --accent-bg: #3d2d1c;
     --accent-rose: #d18879;
-    --danger: #e87a72;
-    --prose-body: #cbd2de;
-    --nav-bg: rgba(19, 24, 32, 0.85);
-    --btn-primary-hover-bg: #ffffff;
-    --btn-secondary-bg: rgba(255, 255, 255, 0.04);
-    --btn-secondary-hover-bg: rgba(255, 255, 255, 0.08);
-    --input-bg: rgba(255, 255, 255, 0.04);
-    --body-gradient-top: #181e28;
-    --body-gradient-mid: #131820;
-    --body-gradient-bottom: #0e131b;
-    --body-overlay: rgba(255, 255, 255, 0.02);
-    --grid-line: rgba(255, 255, 255, 0.03);
-    --mermaid-bg: rgba(255, 255, 255, 0.04);
-    --md-pre-bg: #0c0f15;
-    --md-pre-fg: #e8ecf3;
-    --md-img-bg: rgba(255, 255, 255, 0.04);
-    --md-toolbar-bg: rgba(255, 255, 255, 0.03);
-    --md-content-bg: rgba(255, 255, 255, 0.02);
-    --shadow-card: 0 18px 48px rgba(0, 0, 0, 0.45);
-    --shadow-button-primary: 0 12px 28px rgba(0, 0, 0, 0.45);
+    --danger: #e8857e;
+    --code-bg: #1d150d;
+    --prose-body: #d8c4a4;
+    --nav-bg: rgba(36, 26, 16, 0.85);
+    --btn-primary-hover-bg: #e2b889;
+    --btn-secondary-bg: rgba(255, 240, 215, 0.05);
+    --btn-secondary-hover-bg: rgba(255, 240, 215, 0.1);
+    --input-bg: rgba(255, 240, 215, 0.05);
+    --body-gradient-top: #2e2317;
+    --body-gradient-mid: #241a10;
+    --body-gradient-bottom: #1a120a;
+    --body-overlay: rgba(255, 240, 215, 0.02);
+    --grid-line: rgba(255, 240, 215, 0.03);
+    --mermaid-bg: rgba(255, 240, 215, 0.04);
+    --md-pre-bg: #1d150d;
+    --md-pre-fg: #ead9bd;
+    --md-img-bg: rgba(255, 240, 215, 0.04);
+    --md-toolbar-bg: rgba(255, 240, 215, 0.03);
+    --md-content-bg: rgba(255, 240, 215, 0.02);
+    --shadow-card: 0 18px 48px rgba(0, 0, 0, 0.5);
+    --shadow-button-primary: 0 12px 28px rgba(0, 0, 0, 0.5);
     --shadow-button-secondary: 0 12px 28px rgba(0, 0, 0, 0.25);
     color-scheme: dark;
   }
@@ -162,8 +173,20 @@ body {
   background-attachment: fixed;
   background-size: 100% 100%, 24px 24px, 24px 24px, 100% 100%;
   color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    system-ui, sans-serif;
   transition: background-color 240ms ease, color 240ms ease;
+}
+
+/* Serif display headings (Lora + CJK serif fallback) — the journal's literary voice. */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-lora), "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+}
+
+/* Handwriting accents — decorative short phrases only (eyebrow, footer, counts). */
+.handwriting,
+.font-handwriting {
+  font-family: var(--font-caveat), "Segoe Script", cursive;
 }
 
 a {
@@ -248,7 +271,7 @@ a {
   justify-content: center;
   border: 1px solid transparent;
   border-radius: 999px;
-  background: var(--foreground);
+  background: var(--accent);
   color: var(--on-accent);
   box-shadow: var(--shadow-button-primary);
 }
@@ -361,7 +384,7 @@ a {
 .blog-md-editor .w-md-editor-toolbar li > button:hover {
   background: var(--accent-soft);
   color: var(--accent);
-  box-shadow: 0 0 0 1px rgba(31, 106, 93, 0.1) inset;
+  box-shadow: 0 0 0 1px var(--accent-soft) inset;
 }
 
 .blog-md-editor .w-md-editor-toolbar li > button:focus {
@@ -394,7 +417,7 @@ a {
 .blog-md-editor .w-md-editor-text,
 .blog-md-editor .w-md-editor-text-input,
 .blog-md-editor .w-md-editor-text-pre {
-  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+  font-family: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     "Liberation Mono", "Courier New", monospace;
   font-size: 0.875rem;
   line-height: 1.75;
@@ -441,7 +464,8 @@ a {
 }
 
 .blog-md-editor .wmde-markdown {
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    system-ui, sans-serif;
   font-size: 0.875rem;
   line-height: 1.75;
 }
@@ -481,8 +505,8 @@ a {
 
 .blog-md-editor .wmde-markdown code {
   border-radius: 0.45rem;
-  background: var(--accent-soft);
-  color: var(--foreground);
+  background: var(--code-bg);
+  color: var(--accent);
   padding: 0.1rem 0.35rem;
 }
 
