@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactElement, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactElement, type ReactNode, type Ref } from "react";
 import type { TocItem } from "@/lib/md-reading-nav";
 import { useMermaidHtml } from "@/components/post/MermaidRenderer";
 
@@ -13,13 +13,14 @@ type Props = {
 };
 
 /** Fixed reading progress overlay (thin bar at top edge of viewport). */
-function ReadingProgressPortal({ pct }: { pct: number }) {
+function ReadingProgressPortal({ barRef }: { barRef: Ref<HTMLDivElement> }) {
   return (
     <div className="pointer-events-none fixed inset-x-0 top-0 z-40 h-[3px]" aria-hidden>
       <div
+        ref={barRef}
         className="h-full rounded-b-sm bg-[linear-gradient(90deg,var(--accent)_0%,var(--muted)_55%,var(--accent-rose)_100%)]"
         style={{
-          transform: `scaleX(${Math.min(100, Math.max(0, pct)) / 100})`,
+          transform: "scaleX(0)",
           transformOrigin: "left center",
           willChange: "transform",
         }}
@@ -44,9 +45,10 @@ function collectHeadingTargets(root: HTMLElement, toc: TocItem[]): HTMLElement[]
 
 export function ArticleTocProgress({ toc, proseHtml, proseClassName, children }: Props): ReactElement {
   const renderedHtml = useMermaidHtml(proseHtml);
+  const proseMarkup = useMemo(() => ({ __html: renderedHtml }), [renderedHtml]);
   const rootRef = useRef<HTMLElement | null>(null);
   const [activeId, setActiveId] = useState<string | null>(toc[0]?.id ?? null);
-  const [readPct, setReadPct] = useState(0);
+  const barRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number | null>(null);
 
   const hasToc = toc.length > 0;
@@ -86,7 +88,7 @@ export function ArticleTocProgress({ toc, proseHtml, proseClassName, children }:
       }
     }
 
-    setReadPct(pct);
+    if (barRef.current) barRef.current.style.transform = `scaleX(${pct / 100})`;
     setActiveId(nextActive);
   }, [hasToc, toc]);
 
@@ -109,7 +111,7 @@ export function ArticleTocProgress({ toc, proseHtml, proseClassName, children }:
       window.removeEventListener("resize", onResize);
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
-  }, [scheduleRecompute, proseHtml]);
+  }, [scheduleRecompute, renderedHtml]);
 
   const handleTocClick = useCallback(
     (event: ReactMouseEvent<HTMLAnchorElement>, id: string) => {
@@ -165,12 +167,10 @@ export function ArticleTocProgress({ toc, proseHtml, proseClassName, children }:
     <div className="flex min-w-0 flex-col gap-10 lg:gap-10">
       {hasToc && renderTocNav(tocItems, "lg:hidden")}
       <section
-        ref={(n) => {
-          rootRef.current = n;
-        }}
+        ref={rootRef}
         className={proseClassName}
         data-article-prose
-        dangerouslySetInnerHTML={{ __html: renderedHtml }}
+        dangerouslySetInnerHTML={proseMarkup}
       />
       {children}
     </div>
@@ -178,7 +178,7 @@ export function ArticleTocProgress({ toc, proseHtml, proseClassName, children }:
 
   return (
     <>
-      <ReadingProgressPortal pct={readPct} />
+      <ReadingProgressPortal barRef={barRef} />
       {hasToc ? (
         <div className="lg:grid lg:grid-cols-[minmax(0,13.75rem)_minmax(0,1fr)] lg:items-start lg:gap-8">
           <aside className="sticky top-28 hidden w-full shrink-0 self-start lg:block">
