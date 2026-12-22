@@ -79,3 +79,20 @@ export const ttsRateLimit = sqliteTable("tts_rate_limit", {
 
 export type User = typeof users.$inferSelect;
 export type Post = typeof posts.$inferSelect;
+
+export const mcpTokens = sqliteTable("mcp_tokens", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  digest: text("digest").notNull().unique(),
+  canComment: integer("can_comment", { mode: "boolean" }).notNull(),
+  canPublish: integer("can_publish", { mode: "boolean" }).notNull(),
+  createdAt: integer("created_at").notNull(),
+  expiresAt: integer("expires_at").notNull(),
+});
+
+export const mcpWriteLimits = sqliteTable("mcp_write_limits", {
+  userId: text("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  windowStart: integer("window_start").notNull(),
+  writes: integer("writes").notNull(),
+});
