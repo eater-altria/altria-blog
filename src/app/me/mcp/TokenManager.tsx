@@ -94,7 +94,7 @@ bearer_token_env_var = "ALTRIA_MCP_TOKEN"`;
               <fieldset className="space-y-2">
                 <legend className="mb-2">默认可阅读公开文章和评论</legend>
                 <label className="block"><input name="comment" type="checkbox" /> 以我的身份评论和回复</label>
-                {staff && <label className="block"><input name="publish" type="checkbox" /> 新建并立即发布文章</label>}
+                {staff && <label className="block"><input name="publish" type="checkbox" /> 公开上传图片、使用 Grok 生成封面（可能计费）和发布文章</label>}
               </fieldset>
               <p className="text-xs leading-5 text-[var(--muted)]">写入权限允许 Agent 直接公开内容。每个账号每分钟最多写入 5 次。</p>
               <div className="min-w-0 overflow-auto"><TurnstileWidget key={attempt} siteKey={siteKey} onTokenChange={setChallenge} /></div>
@@ -122,7 +122,7 @@ bearer_token_env_var = "ALTRIA_MCP_TOKEN"`;
           <div key={t.id} className="flex items-center justify-between gap-4 border-t border-[var(--surface-border)] pt-4">
             <div className="min-w-0">
               <p className="break-all font-medium">{t.name}</p>
-              <p className="text-sm text-[var(--muted)]">阅读{t.canComment && " · 评论"}{staff && t.canPublish && " · 发文"} · {new Date(t.expiresAt).toISOString().slice(0, 10)} 到期（UTC）</p>
+              <p className="text-sm text-[var(--muted)]">阅读{t.canComment && " · 评论"}{staff && t.canPublish && " · 上传图片、生成封面和发文"} · {new Date(t.expiresAt).toISOString().slice(0, 10)} 到期（UTC）</p>
             </div>
             <button className="shrink-0 text-sm text-[var(--danger)]" disabled={busy} onClick={() => {
               if (confirm(`确定撤销「${t.name}」？使用它的 Agent 将立即失去访问权限。`)) void manage({ id: t.id }, t.id);

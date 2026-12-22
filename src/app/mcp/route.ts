@@ -3,8 +3,7 @@ import { getDb } from "@/db";
 import { dispatch, rpcError, versions } from "@/lib/mcp/protocol";
 import { authenticate } from "@/lib/mcp/tokens";
 import { createTools } from "@/lib/mcp/tools";
-
-const maxBytes = 512 * 1024;
+import { BLOG_IMAGE_MAX_BYTES } from "@/lib/uploads";
 
 async function handle(req: Request) {
   const origin = req.headers.get("origin");
@@ -20,6 +19,7 @@ async function handle(req: Request) {
     return new Response(null, { status: 415 });
   }
 
+  const maxBytes = 512 * 1024 + (user.canPublish ? 4 * Math.ceil(BLOG_IMAGE_MAX_BYTES / 3) : 0);
   const reader = req.body?.getReader();
   if (!reader) return rpcError(-32700, "Parse error", null, 400);
   const decoder = new TextDecoder();

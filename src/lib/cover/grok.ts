@@ -63,7 +63,10 @@ export function readGrokCoverConfig(env: CloudflareEnv): GrokCoverConfig | null 
 
 /** Strip frontmatter + markdown noise and truncate, yielding plain prose to feed the prompt-writer. */
 export function articleContentForPrompt(markdownWithFrontmatter: string): string {
-  const content = matter(markdownWithFrontmatter).content;
+  // Only parse plain YAML delimiters. Agent input must never select a frontmatter engine.
+  const content = /^---\r?\n/.test(markdownWithFrontmatter)
+    ? matter(markdownWithFrontmatter).content
+    : markdownWithFrontmatter;
   const cleaned = content
     .replace(/```[\s\S]*?```/g, " ") // fenced code blocks
     .replace(/`[^`]*`/g, " ") // inline code

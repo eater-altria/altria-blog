@@ -4,6 +4,9 @@ import type { Db } from "@/db";
 import { comments, mcpWriteLimits, postDrafts, postPublished, posts, postTags, users } from "@/db/schema";
 import { normalizeTags } from "@/lib/post-meta";
 import { isValidSlug } from "@/lib/slug";
+import { generateBlogCover, uploadBlogImage } from "@/lib/blog-images";
+import { BLOG_IMAGE_MAX_BYTES } from "@/lib/uploads";
+import { decodeUpload, validCover } from "./images";
 import type { Principal } from "./tokens";
 
 import { ToolError } from "./protocol";
@@ -17,9 +20,11 @@ type Tool = {
   properties: Record<string, Field>;
   required: string[];
   write?: boolean;
+  external?: boolean;
   run: (args: Args) => Promise<unknown>;
 };
 
+const markdownField: Field = { type: "string", maxLength: 100000 };
 const slug: Field = { type: "string", maxLength: 200 };
 const page: Record<string, Field> = {
   offset: { type: "integer", minimum: 0, maximum: 1000000 },
@@ -118,9 +123,38 @@ export function createTools(db: Db, user: Principal) {
     },
   });
   if (user.canPublish) tools.push({
-    name: "publish_post", description: "新建并立即公开发布文章，不覆盖已有内容。slug 使用小写字母、数字和连字符，markdown 仅填正文，禁用原始 HTML",
+    name: "upload_image",
+    description: "上传一张 PNG、JPEG、WebP 或 GIF 到公开图床（最多 10 MB）。base64 传标准 Base64 字符串，不含 data: 前缀。返回 imageUrl 和 markdown。",
+    write: true,
+    properties: { base64: { type: "string", maxLength: 4 * Math.ceil(BLOG_IMAGE_MAX_BYTES / 3) } },
+    required: ["base64"],
+    run: async args => {
+      const file = decodeUpload(String(args.base64), BLOG_IMAGE_MAX_BYTES);
+      if (!file) throw new ToolError("请提供有效的 PNG、JPEG、WebP 或 GIF 的 Base64 编码，图片不能超过 10 MB");
+      await reserveWrite(db, user.userId);
+      const result = await uploadBlogImage(file);
+      if (!result.ok) throw new ToolError(result.message);
+      return { imageUrl: result.imageUrl, markdown: result.markdown };
+    },
+  }, {
+    name: "generate_cover",
+    description: "将文章内容发送给 Grok 生成封面并公开存储，可能产生费用。正文至少 40 个字符。将返回的 imageUrl 传给 publish_post 的 cover。",
+    write: true,
+    external: true,
+    properties: { markdown: markdownField },
+    required: ["markdown"],
+    run: async args => {
+      await reserveWrite(db, user.userId);
+      const result = await generateBlogCover(String(args.markdown));
+      if (!result.ok) {
+        throw new ToolError(result.message.startsWith("Grok") ? "Grok 生成封面失败，请稍后重试" : result.message);
+      }
+      return { imageUrl: result.imageUrl };
+    },
+  }, {
+    name: "publish_post", description: "新建并立即公开发布文章，不覆盖已有内容。slug 使用小写字母、数字和连字符，markdown 仅填正文，禁用原始 HTML。可选 cover 填写图片 URL 或站内绝对路径",
     write: true, properties: { slug, title: { type: "string", maxLength: 200 },
-      markdown: { type: "string", maxLength: 100000 },
+      markdown: markdownField, cover: { type: "string", maxLength: 2048 },
       tags: { type: "array", maxItems: 20, items: { type: "string", maxLength: 50 } } },
     required: ["slug", "title", "markdown"],
     run: async args => {
@@ -133,7 +167,16 @@ export function createTools(db: Db, user: Principal) {
       const tags = normalizeTags(args.tags);
       const body = String(args.markdown).trim();
       checkMarkdown(body);
-      const markdown = ["---", "title: " + JSON.stringify(title), "slug: " + JSON.stringify(slug), "tags: " + JSON.stringify(tags), "---", "", body].join("\n");
+      const cover = typeof args.cover === "string" ? args.cover.trim() : undefined;
+      if (cover && !validCover(cover)) throw new ToolError("封面请使用 HTTP(S) 图片地址或站内绝对路径");
+      const markdown = [
+        "---",
+        "title: " + JSON.stringify(title),
+        "slug: " + JSON.stringify(slug),
+        "tags: " + JSON.stringify(tags),
+        ...(cover ? ["cover: " + JSON.stringify(cover)] : []),
+        "---", "", body,
+      ].join("\n");
       await reserveWrite(db, user.userId);
       const postId = crypto.randomUUID();
       const now = Date.now();
@@ -148,9 +191,9 @@ export function createTools(db: Db, user: Principal) {
   });
 
   return {
-    list: () => tools.map(({ name, description, properties, required, write }) => ({
+    list: () => tools.map(({ name, description, properties, required, write, external }) => ({
       name, description, inputSchema: { type: "object", properties, required, additionalProperties: false },
-      annotations: { readOnlyHint: !write, destructiveHint: false, openWorldHint: false },
+      annotations: { readOnlyHint: !write, destructiveHint: false, openWorldHint: !!external },
     })),
     async call(name: string, args: Args) {
       const tool = tools.find(t => t.name === name);
