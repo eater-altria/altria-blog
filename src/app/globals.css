@@ -27,6 +27,13 @@
   --accent-rose: #a05d50;
   --danger: #c25450;
   --code-bg: #f0e4cc;
+  /* Prism syntax palette (warm) — shared by article + editor preview. */
+  --syntax-comment: #a08c70;
+  --syntax-keyword: #a3562a;
+  --syntax-string: #5f7a3f;
+  --syntax-number: #b06a3a;
+  --syntax-title: #8a5a2b;
+  --syntax-meta: #806a4e;
   --prose-body: #4a3724;
   --nav-bg: rgba(245, 235, 217, 0.86);
   --btn-primary-hover-bg: #855a31;
@@ -54,7 +61,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
-  --font-serif: var(--font-lora), "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+  --font-serif: var(--font-lora), "Songti SC", "SimSun", "Source Han Serif SC", "Noto Serif SC", STSong, serif;
   --font-handwriting: var(--font-caveat), "Segoe Script", cursive;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
@@ -82,6 +89,12 @@
   --accent-rose: #d18879;
   --danger: #e8857e;
   --code-bg: #1d150d;
+  --syntax-comment: #8f7d62;
+  --syntax-keyword: #e0a36a;
+  --syntax-string: #b7c47f;
+  --syntax-number: #e8b07a;
+  --syntax-title: #d4a574;
+  --syntax-meta: #c2a986;
   --prose-body: #d8c4a4;
   --nav-bg: rgba(36, 26, 16, 0.85);
   --btn-primary-hover-bg: #e2b889;
@@ -128,6 +141,12 @@
     --accent-rose: #d18879;
     --danger: #e8857e;
     --code-bg: #1d150d;
+    --syntax-comment: #8f7d62;
+    --syntax-keyword: #e0a36a;
+    --syntax-string: #b7c47f;
+    --syntax-number: #e8b07a;
+    --syntax-title: #d4a574;
+    --syntax-meta: #c2a986;
     --prose-body: #d8c4a4;
     --nav-bg: rgba(36, 26, 16, 0.85);
     --btn-primary-hover-bg: #e2b889;
@@ -180,7 +199,7 @@ body {
 
 /* Serif display headings (Lora + CJK serif fallback) — the journal's literary voice. */
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-lora), "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+  font-family: var(--font-lora), "Songti SC", "SimSun", "Source Han Serif SC", "Noto Serif SC", STSong, serif;
 }
 
 /* Handwriting accents — decorative short phrases only (eyebrow, footer, counts). */
@@ -304,6 +323,9 @@ a {
   color: var(--danger);
 }
 
+/* Canonical article typography — shared by the published page, the draft
+   preview page, and the editor live preview. Keep all prose styling here (on
+   warm-paper tokens) instead of per-page [&_*] arbitrary classes. */
 .article-prose {
   color: var(--foreground);
 }
@@ -321,12 +343,209 @@ a {
   color: var(--foreground);
   font-weight: 600;
   letter-spacing: 0;
+  scroll-margin-top: 7rem; /* anchor offset under the sticky nav */
+}
+
+.article-prose h1 {
+  margin-top: 3rem;
+  font-size: 1.875rem;
+  line-height: 1.3;
+}
+.article-prose h2 {
+  margin-top: 2.5rem;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 1.5rem;
+  line-height: 1.35;
+}
+.article-prose h3 {
+  margin-top: 2rem;
+  font-size: 1.25rem;
+}
+.article-prose h4 {
+  margin-top: 1.5rem;
+  font-size: 1.0625rem;
 }
 
 .article-prose p,
 .article-prose li,
 .article-prose blockquote {
   color: var(--prose-body);
+  line-height: 1.8;
+}
+
+.article-prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere; /* long bare URLs must break on narrow screens */
+}
+.article-prose a:hover {
+  color: var(--accent-rose);
+}
+
+.article-prose strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+/* Inline code — warm pale chip. */
+.article-prose code {
+  border-radius: 0.4rem;
+  background: var(--code-bg);
+  color: var(--accent);
+  padding: 0.1rem 0.4rem;
+  font-size: 0.9em;
+  font-family: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
+}
+/* Long inline code (API paths, snake_case identifiers) must break instead of
+   pushing the page wider on narrow screens. Scoped to inline code only —
+   fenced blocks (pre code) keep their own horizontal scroll. */
+.article-prose :not(pre) > code {
+  overflow-wrap: anywhere;
+}
+
+/* Fenced code blocks — warm pale panel with a language label top-right. */
+.article-prose pre {
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--surface-border);
+  border-radius: 0.75rem;
+  background: var(--code-bg);
+  color: var(--foreground);
+  padding: 1.6rem 1.2rem 1.1rem;
+}
+.article-prose pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font-size: 0.875em;
+  line-height: 1.7;
+}
+/* Language label emitted by the markdown renderer (see md-reading-nav.ts). */
+.article-prose pre .code-lang {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.85rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-strong);
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  pointer-events: none;
+}
+
+.article-prose blockquote {
+  border-left: 3px solid var(--accent);
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: var(--surface-strong);
+  padding: 0.6rem 1.1rem;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.article-prose ul,
+.article-prose ol {
+  padding-left: 1.5rem;
+}
+.article-prose ul {
+  list-style: disc;
+}
+.article-prose ol {
+  list-style: decimal;
+}
+.article-prose li + li {
+  margin-top: 0.35rem;
+}
+
+.article-prose hr {
+  border: 0;
+  border-top: 1px dashed var(--line-soft);
+  margin: 2rem 0;
+}
+
+.article-prose img {
+  border-radius: 1rem;
+  border: 1px solid var(--surface-border);
+}
+
+/* GFM tables. Block-level scroll container so wide tables (long code paths,
+   many columns) scroll within the prose column instead of widening the page
+   on narrow screens — the GitHub-markdown approach. */
+.article-prose table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+.article-prose th,
+.article-prose td {
+  border: 1px solid var(--line-soft);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+.article-prose th {
+  background: var(--surface-strong);
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+/* ── Prism syntax theme (warm) ─────────────────────────────────────
+   Shared by the published article (server Prism) and the editor preview
+   (rehype-prism-plus). Token colors come from the --syntax-* tokens, so they
+   follow light/dark automatically. */
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+  color: var(--syntax-comment);
+  font-style: italic;
+}
+.token.punctuation,
+.token.operator,
+.token.entity,
+.token.url {
+  color: var(--syntax-meta);
+}
+.token.property,
+.token.tag,
+.token.boolean,
+.token.number,
+.token.constant,
+.token.symbol,
+.token.deleted,
+.token.regex,
+.token.important,
+.token.variable {
+  color: var(--syntax-number);
+}
+.token.selector,
+.token.attr-name,
+.token.string,
+.token.char,
+.token.builtin,
+.token.inserted {
+  color: var(--syntax-string);
+}
+.token.atrule,
+.token.attr-value,
+.token.keyword {
+  color: var(--syntax-keyword);
+}
+.token.function,
+.token.class-name {
+  color: var(--syntax-title);
+  font-weight: 600;
+}
+.token.bold {
+  font-weight: 700;
+}
+.token.italic {
+  font-style: italic;
 }
 
 .article-reader-highlight {
@@ -355,6 +574,10 @@ a {
   --color-border-default: var(--line-soft);
   --color-accent-fg: var(--accent);
   --md-editor-box-shadow-color: transparent;
+  /* The library applies this var with !important on both source-pane layers;
+     a plain font-family override never wins, so set the var instead. */
+  --md-editor-font-family: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, "Liberation Mono", "Courier New", monospace;
 }
 
 .blog-md-editor .w-md-editor-toolbar {
@@ -414,13 +637,16 @@ a {
   background: var(--md-content-bg);
 }
 
+/* The source pane is a transparent <textarea> stacked on a highlighted <pre>;
+   the library pins the pre's metrics at 14px/18px with !important, so every
+   layer must be forced to the same font-size/line-height or the two copies
+   drift apart line by line. */
 .blog-md-editor .w-md-editor-text,
 .blog-md-editor .w-md-editor-text-input,
-.blog-md-editor .w-md-editor-text-pre {
-  font-family: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    "Liberation Mono", "Courier New", monospace;
-  font-size: 0.875rem;
-  line-height: 1.75;
+.blog-md-editor .w-md-editor-text-pre,
+.blog-md-editor .w-md-editor-text-pre > code {
+  font-size: 0.875rem !important;
+  line-height: 1.75 !important;
 }
 
 .blog-md-editor .w-md-editor-text {
@@ -497,10 +723,19 @@ a {
   text-underline-offset: 0.18em;
 }
 
+/* Match the published article look (see .article-prose) so preview ≈ output. */
+.blog-md-editor .wmde-markdown h2 {
+  border-bottom: 1px solid var(--line-soft);
+  padding-bottom: 0.3em;
+}
+
 .blog-md-editor .wmde-markdown blockquote {
-  border-left: 2px solid var(--line-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: var(--surface-strong);
   color: var(--muted);
-  padding-left: 1rem;
+  padding: 0.6rem 1.1rem;
+  font-style: italic;
 }
 
 .blog-md-editor .wmde-markdown code {
@@ -511,17 +746,30 @@ a {
 }
 
 .blog-md-editor .wmde-markdown pre {
+  position: relative;
   overflow-x: auto;
   border: 1px solid var(--surface-border);
-  border-radius: 0.9rem;
-  background: var(--md-pre-bg);
-  color: var(--md-pre-fg);
+  border-radius: 0.75rem;
+  background: var(--code-bg);
+  color: var(--foreground);
+  padding: 1.6rem 1.2rem 1.1rem;
 }
 
 .blog-md-editor .wmde-markdown pre code {
   background: transparent;
   color: inherit;
   padding: 0;
+}
+
+.blog-md-editor .wmde-markdown pre .code-lang {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.85rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-strong);
+  pointer-events: none;
 }
 
 .blog-md-editor .wmde-markdown img {

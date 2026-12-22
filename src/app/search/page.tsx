@@ -42,7 +42,7 @@ function highlight(text: string, query: string): ReactNode[] {
     }
     if (idx > cursor) out.push(text.slice(cursor, idx));
     out.push(
-      <mark key={key++} className="rounded bg-[rgba(31,106,93,0.16)] px-0.5 text-[var(--foreground)]">
+      <mark key={key++} className="rounded bg-[var(--accent-bg)] px-0.5 text-[var(--foreground)]">
         {text.slice(idx, idx + query.length)}
       </mark>,
     );

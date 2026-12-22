@@ -14,7 +14,7 @@ import {
   type TextareaHTMLAttributes,
 } from "react";
 
-const MDEditor = dynamic(() => import("@uiw/react-md-editor/nohighlight"), {
+const MDEditor = dynamic(() => import("@uiw/react-md-editor"), {
   ssr: false,
   loading: () => (
     <div className="surface-card flex min-h-[420px] items-center justify-center text-sm text-[var(--muted)]">
@@ -49,6 +49,11 @@ type UploadedImageMarkdown = {
 type MarkdownPreviewImageProps = ComponentPropsWithoutRef<"img"> & {
   node?: unknown;
   previewUrls: Record<string, string>;
+};
+
+// Minimal shape of the hast <pre> node we read the language class off of.
+type PreNode = {
+  children?: Array<{ properties?: { className?: string[] } }>;
 };
 
 function MarkdownPreviewImage({
@@ -158,6 +163,18 @@ export function MarkdownEditor({
   const imagePreviewUrlsRef = useRef<Record<string, string>>({});
   const inputId = useId();
 
+  // Keep the @uiw preview pane in step with the site theme; otherwise it stays
+  // locked to light mode and clashes with the warm dark palette.
+  const [colorMode, setColorMode] = useState<"light" | "dark">("light");
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => setColorMode(root.dataset.theme === "dark" ? "dark" : "light");
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     return () => {
       Object.values(imagePreviewUrlsRef.current).forEach((url) => URL.revokeObjectURL(url));
@@ -261,7 +278,7 @@ export function MarkdownEditor({
 
       <div
         className={`blog-md-editor ${disabled || uploading ? "pointer-events-none opacity-70" : ""}`}
-        data-color-mode="light"
+        data-color-mode={colorMode}
       >
         <MDEditor
           value={value}
@@ -281,6 +298,24 @@ export function MarkdownEditor({
                   return <MermaidBlock code={String(children).replace(/\n$/, "")} />;
                 }
                 return <code className={className} {...rest}>{children}</code>;
+              },
+              // Mirror the published renderer: wrap fenced code in a panel with a
+              // language label top-right; leave mermaid blocks chrome-free.
+              pre: (props: ComponentPropsWithoutRef<"pre"> & { node?: unknown }) => {
+                const { children } = props;
+                const node = props.node as PreNode | undefined;
+                const codeClasses = node?.children?.[0]?.properties?.className ?? [];
+                const langClass = codeClasses.find((c) => c.startsWith("language-"));
+                const lang = langClass ? langClass.slice("language-".length) : "";
+                if (lang === "mermaid") {
+                  return <>{children}</>;
+                }
+                return (
+                  <pre>
+                    <span className="code-lang">{lang || "text"}</span>
+                    {children}
+                  </pre>
+                );
               },
             },
           }}

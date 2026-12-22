@@ -24,6 +24,7 @@
     "marked": "^18.0.3",
     "mermaid": "^11.15.0",
     "next": "16.2.6",
+    "prismjs": "^1.30.0",
     "react": "19.2.4",
     "react-dom": "19.2.4"
   },
@@ -32,6 +33,7 @@
     "@types/bcryptjs": "^2.4.6",
     "@types/marked": "^5.0.2",
     "@types/node": "^20",
+    "@types/prismjs": "^1.26.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "drizzle-kit": "^0.31.10",

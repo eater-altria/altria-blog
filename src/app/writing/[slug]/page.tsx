@@ -157,18 +157,7 @@ export default async function WritingDetailPage({ params }: PageProps) {
       <ArticleTocProgress
         toc={toc}
         proseHtml={html}
-        proseClassName={
-          "surface-card article-prose max-w-none p-6 sm:p-8 lg:p-10 text-[15px] leading-8 " +
-          "[&_a]:text-[var(--accent)] [&_a]:underline [&_a]:underline-offset-4 " +
-          "[&_blockquote]:border-l-2 [&_blockquote]:border-[var(--line-strong)] [&_blockquote]:pl-4 [&_blockquote]:italic " +
-          "[&_code]:rounded-md [&_code]:bg-[rgba(31,106,93,0.08)] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[0.92em] " +
-          "[&_h1]:mt-12 [&_h1]:scroll-mt-28 [&_h1]:text-3xl [&_h2]:mt-10 [&_h2]:scroll-mt-28 [&_h2]:text-2xl " +
-          "[&_h3]:mt-8 [&_h3]:scroll-mt-28 [&_h3]:text-xl [&_h4]:mt-6 [&_h4]:scroll-mt-28 " +
-          "[&_img]:rounded-2xl [&_img]:border [&_img]:border-[var(--surface-border)] " +
-          "[&_li]:leading-8 [&_ol]:my-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_pre]:overflow-x-auto [&_pre]:rounded-2xl " +
-          "[&_pre]:border [&_pre]:border-[var(--surface-border)] [&_pre]:bg-[#1b2331] [&_pre]:p-4 [&_pre]:text-[#f8fafc] " +
-          "[&_p]:leading-8 [&_ul]:my-4 [&_ul]:list-disc [&_ul]:pl-6"
-        }
+        proseClassName="surface-card article-prose max-w-none p-6 text-[15px] sm:p-8 lg:p-10"
       >
         <Reveal as="section" className="surface-card w-full p-6 sm:p-8">
           <div className="flex flex-wrap items-end justify-between gap-4">

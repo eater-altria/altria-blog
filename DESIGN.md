@@ -53,7 +53,7 @@
 ## 字体
 
 - **正文 UI**：`Inter`（`--font-inter`，搭配 `PingFang SC` / `Microsoft YaHei` 等中文回退）；`body` 默认即此族。
-- **标题 / 衬线**：`Lora`（`--font-lora`，含 italic）+ `Noto Serif SC` / `Source Han Serif SC` 回退。全局 `h1–h6` 已默认套用；首屏大标题可加 **斜体**（`italic`）。
+- **标题 / 衬线**：拉丁走 `Lora`（`--font-lora`，含 italic），中文走**宋体系**（`Songti SC` / `SimSun` / `Source Han Serif SC` / `Noto Serif SC` 回退）。全局 `h1–h6` 已默认套用；首屏大标题可加 **斜体**（`italic`）。
 - **手写点缀**：`Caveat`（`--font-caveat`），用 `.font-handwriting` / `.handwriting` 套用。仅限装饰性短句：eyebrow、页脚题词、统计数字等，**不用于正文或可读性要求高的文本**。
 - **等宽**：`JetBrains Mono`（`--font-jetbrains`），用于代码块与 Markdown 编辑区。
 

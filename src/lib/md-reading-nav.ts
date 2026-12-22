@@ -1,6 +1,11 @@
 import { escape as escapeHtml } from "html-escaper";
 import { Marked, type RendererThis, type Tokens } from "marked";
 
+/** Syntax highlighter injected by callers (see render-post.ts). Returns token
+ *  HTML (already escaped) plus the resolved language label. Kept as a parameter
+ *  so this module stays dependency-free and unit-testable in stripped-TS Node. */
+export type CodeHighlighter = (code: string, lang: string) => { html: string; language: string };
+
 export type TocItem = {
   id: string;
   depth: number;
@@ -77,7 +82,10 @@ function escapeHtmlAttr(value: string): string {
  * Parses Markdown body to HTML while injecting deterministic heading ids that match TOC entries.
  * Uses isolated Marked instance (no globals) for safe concurrent requests.
  */
-export async function parseMarkdownBodyWithAnchors(markdown: string): Promise<{ html: string; toc: TocItem[] }> {
+export async function parseMarkdownBodyWithAnchors(
+  markdown: string,
+  highlight?: CodeHighlighter,
+): Promise<{ html: string; toc: TocItem[] }> {
   const toc = buildMarkdownToc(markdown);
   let index = 0;
 
@@ -94,7 +102,11 @@ export async function parseMarkdownBodyWithAnchors(markdown: string): Promise<{ 
         if (token.lang === "mermaid") {
           return `<div class="mermaid-container"><pre class="mermaid">${escapeHtml(token.text)}</pre></div>\n`;
         }
-        return false;
+        const rawLang = (token.lang ?? "").trim().split(/\s+/)[0] ?? "";
+        const { html, language } = highlight
+          ? highlight(token.text, rawLang)
+          : { html: escapeHtml(token.text), language: rawLang || "text" };
+        return `<pre class="language-${escapeHtmlAttr(language)}"><span class="code-lang">${escapeHtml(language)}</span><code class="language-${escapeHtmlAttr(language)}">${html}</code></pre>\n`;
       },
     },
   });
